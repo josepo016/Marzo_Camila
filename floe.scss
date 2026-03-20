@@ -1,0 +1,63 @@
+$item_height: 10px;
+$total: 50;
+
+.fall-container {
+	position: absolute;
+	top: -4rem;
+	z-index: 1;
+	height: 100vh;
+	overflow: hidden;
+}
+.falling {
+	width: 100vw;
+	position: relative;
+}
+
+@function random_range($min, $max) {
+	$rand: random();
+	$random_range: $min + floor($rand * (($max - $min) + 1));
+	@return $random_range;
+}
+
+.item {
+	position: absolute;
+	width: 200px;
+	height: 150px;
+	background: linear-gradient(to bottom right, #ffffff, #fcb3d1);
+	transform: skew(20deg);
+	border-radius: 5% 35% 45% 40%;
+	box-shadow: inset 0px 0px 1px #222;
+	border: 1px solid #f7a3c4;
+
+	&:nth-of-type(n)    { height:23px; width:30px; }
+	&:nth-of-type(n)    {transform: rotate(180deg);}
+
+	@for $i from 1 through $total {
+		$random-x: random(1000000) * 0.00015vw;
+		$random-offset: random_range(-100000, 100000) * 0.00015vw;
+		$random-x-end: $random-x + $random-offset;
+		$random-x-end-yoyo: $random-x + ($random-offset / 2);
+		$random-yoyo-time: random_range(30000, 80000) / 100000;
+		$random-yoyo-y: $random-yoyo-time * 150vh;
+		$random-scale: random(10000) * 0.0001;
+		$fall-duration: random_range(10, 15) * 1s;
+		$fall-delay: random(15) * -1s;
+		$random-rotate-start: random_range(-360, 360) * 1deg;
+		$random-rotate-end: $random-rotate-start *  -.7;
+
+		&:nth-child(#{$i}) {
+			opacity: random(10000) * 0.0005;
+			transform: translate($random-x, -10px) scale($random-scale) rotate($random-rotate-start);
+			animation: fall-#{$i} $fall-duration $fall-delay linear infinite;
+		}
+
+		@keyframes fall-#{$i} {
+			#{percentage($random-yoyo-time)} {
+				transform: translate($random-x-end, $random-yoyo-y) scale($random-scale) rotate($random-rotate-end);
+			}
+			to {
+				transform: translate($random-x-end-yoyo, 150vh) scale($random-scale) rotate($random-rotate-end * 1.5);
+			}
+		}
+	}
+}
